@@ -24,7 +24,7 @@ Algebra,Lagrange interpolation,2025/LagrangeInt,LagrangeInt
 Algebra,Integer divisibility,2025/IntDiv,IntDiv
 Algebra,Functional equations,2024/FuncEq,FuncEq
 Algebra,System of equations,2025/SysEqn,SysEqn
-Algebra,Induction,,
+Algebra,Induction,,Induction
 Algebra,Inequalities,2025/Ineq,Ineq
 Algebra,Functions,2025/Functions,Functions
 Combinatorics,Warm up,2024/WarmUpCombi,WarmUp
@@ -44,9 +44,16 @@ Combinatorics,Counting via bijections,2025/CountBijec,CountBijec
 Combinatorics,Counting the complement,2025/CountComple,CountComple
 Combinatorics,Counting in two different ways,2025/CountTwoDiff,CountTwoDiff
 Combinatorics,Generating functions,2025/GenFun,GenFun
+Geometry,Triangles,,Triangles
 Geometry,Polygons,2025/Polygons,Polygons
+Geometry,Congruence and similarity of triangles,,CongSimi
 Geometry,Parallelograms,2025/Parallelograms,Parallelograms
 Geometry,Pythagoras' theorem,2025/Pythagoras,Pythagoras
+Geometry,Concurrency and Collinearity,,ConcurCollin
+Geometry,Circles,,Circles
+Geometry,Power of a point and radical axis,,PowerPt
+Geometry,Cyclic Quadrilaterals,,CyclicQuad
+Geometry,Using complex numbers,,Complex
 Number Theory,Warm up,2025/WarmUp,WarmUp
 Number Theory,Infinite descent,2025/InfDes,InfDes
 Number Theory,Induction,2025/IndNT,IndNT

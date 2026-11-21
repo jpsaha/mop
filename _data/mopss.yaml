@@ -30,7 +30,7 @@
 - date: 2026-02-21
   pdf: MOPSS26Feb21
 - date: 2026-03-07
-  pdf: MOPSS26Mar07
+  pdf: #MOPSS26Mar07
 - date: 2026-03-14
   pdf: MOPSS26Mar14
 - date: 2026-03-21
@@ -54,11 +54,7 @@
 - date: 2026-10-17
   pdf: MOPSS26Oct17
 - date: 2026-10-24
-  pdf: #MOPSS26Oct24
-- date: 2026-11-07
-  pdf: #MOPSS26Nov07
-- date: 2026-11-21
-  pdf: #MOPSS26Nov21
+  pdf: MOPSS26Oct24
 - date: 2026-11-28
   pdf: #MOPSS26Nov28
 - date: 2026-12-05

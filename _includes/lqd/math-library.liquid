@@ -1,0 +1,76 @@
+
+{% assign subject = page.title %}
+{% assign subject_path = subject | replace: ' ', '' %}
+
+{% case subject %}
+  {% when 'Algebra' %}
+    {% assign prefix = 'alg' %}
+    {% assign subject_icon = 'fa-superscript' %}
+    {% assign subject_color = '#3478C8' %}
+  {% when 'Combinatorics' %}
+    {% assign prefix = 'comb' %}
+    {% assign subject_icon = 'fa-shapes' %}
+    {% assign subject_color = '#159B83' %}
+  {% when 'Geometry' %}
+    {% assign prefix = 'geo' %}
+    {% assign subject_icon = 'fa-draw-polygon' %}
+    {% assign subject_color = '#E07845' %}
+  {% when 'Number Theory' %}
+    {% assign prefix = 'nt' %}
+    {% assign subject_icon = 'fa-infinity' %}
+    {% assign subject_color = '#8964C8' %}
+  {% else %}
+    {% assign prefix = '' %}
+    {% assign subject_icon = 'fa-book-open' %}
+    {% assign subject_color = 'var(--global-theme-color)' %}
+{% endcase %}
+
+<div class="math-library">
+
+  <div class="math-library-heading">
+    <span class="math-library-heading-icon"
+          style="color: {{ subject_color }};">
+      <i class="fas {{ subject_icon }}"></i>
+    </span>
+
+    <h2>Past {{ subject }} Problems</h2>
+  </div>
+
+  <div class="math-library-navigation">
+
+    <a href="{{ '/assets/pdf/' | append: subject_path | append: '/' | append: prefix | append: '_yr.pdf' | relative_url }}"
+       class="math-library-card">
+
+      <span class="math-library-icon">
+        <i class="fas fa-calendar-alt"></i>
+      </span>
+
+      <span class="math-library-card-content">
+        <span class="math-library-card-title">By Year</span>
+        <span class="math-library-card-description">
+          Browse problems by year
+        </span>
+      </span>
+
+      <i class="fas fa-arrow-right math-library-arrow"></i>
+    </a>
+
+    <a href="{{ '/assets/pdf/' | append: subject_path | append: '/' | append: prefix | append: '_topic.pdf' | relative_url }}"
+       class="math-library-card">
+
+      <span class="math-library-icon">
+        <i class="fas fa-book-open"></i>
+      </span>
+
+      <span class="math-library-card-content">
+        <span class="math-library-card-title">By Topic</span>
+        <span class="math-library-card-description">
+          Browse problems by topic
+        </span>
+      </span>
+
+      <i class="fas fa-arrow-right math-library-arrow"></i>
+    </a>
+
+  </div>
+</div>

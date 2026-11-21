@@ -1,30 +1,67 @@
+
 {% comment %}
   pastqp.liquid
+
   Used in: _pages/rmo.md, _pages/inmo.md, _pages/ioqm.md
-  Renders past question papers for the respective contest, 
-  using _includes/lqd/pastqpdisp.liquid, _includes/lqd/pastpapers.liquid
+
+  Renders past question papers for each contest in `tsts`.
+
+  Dependencies:
+    _includes/lqd/pastqpdisp.liquid
+    _includes/lqd/olympiad-explorer.liquid
+    _includes/lqd/pastpapers.liquid
+    _includes/mdcode/lnmoall.md
+    _includes/mdcontent/mostages/
 {% endcomment %}
 
-{% for element in tsts %}
-{% assign tst = element %}
-{%- capture mycom -%}{{ tst }}{%- endcapture -%}
-{%- capture mycomful -%}
-{%- if tst == 'rmo' -%}
-Regional Mathematical Olympiad
-{%- elsif tst == 'ioqm' -%}
-Indian Olympiad Qualifier in Mathematics
-{%- elsif tst == 'inmo' -%}
-Indian National Mathematical Olympiad
-{%- elsif tst == 'prmo' -%}
-Pre-Regional Mathematical Olympiad
-{%- endif -%}
-{%- endcapture -%}
-{% capture jlink %}{% include mdcode/qp-aops-disc.md %}{% endcapture %}
-{% capture jlinktable %}{% include lqd/pastpapers.liquid %}{% endcapture %}
-<!-- {{ jlink | markdownify }} -->
+{% for tst in tsts %}
+
+{% comment %} Contest name {% endcomment %}
+{% case tst %}
+  {% when 'rmo' %}
+    {% assign mycomful = 'Regional Mathematical Olympiad' %}
+  {% when 'ioqm' %}
+    {% assign mycomful = 'Indian Olympiad Qualifier in Mathematics' %}
+  {% when 'inmo' %}
+    {% assign mycomful = 'Indian National Mathematical Olympiad' %}
+  {% when 'prmo' %}
+    {% assign mycomful = 'Pre-Regional Mathematical Olympiad' %}
+{% endcase %}
 
 {% include lqd/pastqpdisp.liquid %}
 
+---
+
+{% include lqd/olympiad-explorer.liquid %}
+
+---
+
+{% capture lnmo %}{% include mdcode/lnmoall.md %}{% endcapture %}
+{{ lnmo | markdownify }}
+
+---
+
+{% capture content %}{% include mdcontent/mostages/stages.md %}{% endcapture %}
+{{ content | markdownify }}
+
+#### {{ tst | upcase }} ({{ mycomful }})
+
+{% comment %} Contest-specific information {% endcomment %}
+{% case tst %}
+{% when 'ioqm' %}
+{% capture content %}{% include mdcontent/mostages/ioqm.md %}{% endcapture %}
+{{ content | markdownify }}
+
+{% when 'rmo' %}
+{% capture content %}{% include mdcontent/mostages/rmo.md %}{% endcapture %}
+{{ content | markdownify }}
+
+{% when 'inmo' %}
+{% capture content %}{% include mdcontent/mostages/inmo.md %}{% endcapture %}
+{{ content | markdownify }}
+{% endcase %}
+
+---
 {% comment %}
 > ##### Links to Past Question Papers, Previous Years’ Question papers of {% if tst != 'prmo' %}{{ mycom | upcase }}{% else %}Pre-RMO{% endif %} ({{ mycomful }})
 {% endcomment %}
@@ -33,6 +70,8 @@ Pre-Regional Mathematical Olympiad
 {%- if tst != 'prmo' -%}
 {{ ppsrc | markdownify }}
 {%- endif -%}
+
+{% capture jlinktable %}{% include lqd/pastpapers.liquid %}{% endcapture %}
 
 {{ jlinktable | markdownify }}
 

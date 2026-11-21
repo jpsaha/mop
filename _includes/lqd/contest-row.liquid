@@ -3,7 +3,9 @@
   Usage:
   {% include contest-row.liquid contest="rmo" %}
   {% include contest-row.liquid contest="inmo" %}
-  Used in: _includes/lqd/pastpapers.liquid
+  Used in: _includes/lqd/pastpapers.liquid -> pastqp.liquid -> _pages/rmo.md, _pages/inmo.md
+  This file renders a single row of the table for a given contest (RMO or INMO) in the past question papers page.
+  Effect in: /rmo/,  /inmo/
 {% endcomment %}
 
 <!-- <td>{{ item.yr }}</td> -->
@@ -11,66 +13,35 @@
 <!-- QN column -->
 <td>
   {% if item[include.contest].yr %}
-    {% for member in item[include.contest].qn %}
+    {% assign contest = include.contest %}
+
+    {% for member in item[contest].qn %}
       {% comment %}{{ member.src }}{% endcomment %}
       {{ tst | upcase }}
-      {% if item[include.contest].qn.size == 1 %}
-        {{ item[include.contest].yr }}
+
+      {% if item[contest].qn.size == 1 %}
+        {{ item[contest].yr }}
       {% else %}
         {% assign letters = 'a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z' | split: ',' %}
-        {{ item[include.contest].yr -}}
+        {{ item[contest].yr -}}
         {{- letters[forloop.index0] }}
       {% endif %}
-      {% if member.qq %}
-        <a href="{{ member.qq }}" target="_blank" rel="noopener noreferrer">
+      {% assign question_url = member.qq | default: member.qqisi %}
+      {% assign solution_url = member.sol | default: member.qqisisol %}
+
+      {% if question_url %}
+        <a href="{{ question_url }}" target="_blank" rel="noopener noreferrer">
           <i class="fa-solid fa-file-pdf fa-2x"></i>
         </a>
       {% endif %}
-      {% if member.sol %}
-        <a href="{{ member.sol }}" target="_blank" rel="noopener noreferrer">
+
+      {% if solution_url and solution_url != question_url %}
+        <a href="{{ solution_url }}" target="_blank" rel="noopener noreferrer">
           <i class="fa-solid fa-file-pdf fa-2x"></i>
         </a>
       {% endif %}
-      {% assign contest = include.contest %}
-      {% if contest == 'rmo' %}
-        {% assign suffix = '' %}
-        {% if item[contest].qn.size != 1 %}
-          {% assign letters = 'a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z' | split: ',' %}
-          {% assign suffix = letters[forloop.index0] %}
-        {% endif %}
-        <a
-          href="{{ site.url }}{{ site.baseurl }}/assets/pdf/{{ contest | upcase }}/{{ contest | downcase }}{{ item[contest].yr }}{{ suffix }}.pdf"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <i class="fa-regular fa-file-pdf fa-2x"></i>
-        </a>
-      {% endif %}
-      {% if member.disc %}
-        {% for ite in member.disc %}
-          {%- capture mysuj -%}
-          {%- if ite.suj == 'a' -%}
-          Algebra
-          {%- elsif ite.suj == 'c' -%}
-          Combinatorics
-          {%- elsif ite.suj == 'g' -%}
-          Geometry
-          {%- elsif ite.suj == 'n' -%}
-          NumberTheory
-          {%- endif -%}
-          {%- endcapture -%}
-          {% if ite.topic %}
-            <a
-              href="{{ site.url }}{{ site.baseurl }}/assets/pdf/{{ mysuj }}/{{ ite.topic }}.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="P{{ forloop.index }}"
-            >
-              <i class="fa-regular fa-file-lines"></i>
-            </a>
-          {% endif %}
-        {% endfor %}
-      {% endif %}
+      {% include lqd/contest-qn-sol-prob-links.liquid contest=contest item=item index=forloop.index0 %}
+
       {% if member.omc %}
         {% if member.omc contains 'youtube' %}
           <a href="{{ member.omc }}" target="_blank" rel="noopener noreferrer"> OMC <i class="fa-brands fa-youtube"></i> </a>
@@ -78,13 +49,15 @@
           <a href="{{ member.omc }}" target="_blank" rel="noopener noreferrer"> OMC </a>
         {% endif %}
       {% endif %}
+
       {%- if forloop.last == false and forloop.length > 1 -%}
         <hr>
       {%- endif -%}
     {% endfor %}
-    {%- if item[include.contest].rk -%}
+
+    {%- if item[contest].rk -%}
       <hr>
-      {%- capture rk -%}{{ item[include.contest].rk }}{%- endcapture -%}
+      {%- capture rk -%}{{ item[contest].rk }}{%- endcapture -%}
       {{ rk | markdownify }}
     {%- endif -%}
   {% endif %}
