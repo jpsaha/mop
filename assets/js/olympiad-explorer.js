@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", function () {
 
   const root = document.getElementById("olympiad-explorer");
@@ -20,11 +19,12 @@ document.addEventListener("DOMContentLoaded", function () {
     return;
   }
 
-// Diagnostic output
-    console.log("Olympiad data:", data);
-    console.log("Available competitions:", Object.keys(data || {}));
+  // Diagnostic output
+  console.log("Olympiad data:", data);
+  console.log("Available competitions:", Object.keys(data || {}));
+
   // ------------------------------------------------------------
-  // 2. Subject names
+  // 2. Subject and competition names
   // ------------------------------------------------------------
 
   const SUBJECTS = {
@@ -35,16 +35,24 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   const CONTESTS = {
+    prmo: "Pre-RMO",
     ioqm: "IOQM",
     rmo: "RMO",
     inmo: "INMO"
   };
 
   // ------------------------------------------------------------
-  // 3. Topic names
-  //
-  // Keys are includer paths relative to the repository root.
-  // Add or correct entries here as required.
+  // 3. Page-specific default filters
+  // ------------------------------------------------------------
+
+  // Values are supplied through data attributes in the HTML.
+  // Empty strings mean "All competitions" or "All subjects".
+
+  const DEFAULT_CONTEST = root.dataset.defaultContest || "";
+  const DEFAULT_SUBJECT = root.dataset.defaultSubject || "";
+
+  // ------------------------------------------------------------
+  // 4. Topic names and source PDF links
   // ------------------------------------------------------------
 
   function getSourcePDF(includer, subjectCode) {
@@ -52,6 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const filename = includer.split("/").pop().replace(/\.tex$/i, ".pdf");
     const baseurl = root.dataset.baseurl || "";
+
     const subjectFolders = {
       MOTPA: "Algebra",
       MOTPC: "Combinatorics",
@@ -60,7 +69,10 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     // Special folder for inequality-related PDFs.
-    if (subjectCode === "MOTPA" && includer.toLowerCase().includes("/src/ineq/")) {
+    if (
+      subjectCode === "MOTPA" &&
+      includer.toLowerCase().includes("/src/ineq/")
+    ) {
       return `${baseurl}/assets/pdf/${subjectFolders[subjectCode]}/Ineq.pdf`;
     }
 
@@ -68,7 +80,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     return `${baseurl}/assets/pdf/${subjectFolders[subjectCode]}/${filename}`;
   }
-  
+
   function getTopic(path) {
     if (!path) return "Unclassified";
 
@@ -85,7 +97,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // ------------------------------------------------------------
-  // 4. Flatten YAML data into individual problem records
+  // 5. Flatten YAML data into individual problem records
   // ------------------------------------------------------------
 
   const problems = [];
@@ -127,6 +139,7 @@ document.addEventListener("DOMContentLoaded", function () {
               topic: "Unclassified",
               includer: ""
             });
+
             return;
           }
 
@@ -157,7 +170,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   // ------------------------------------------------------------
-  // 5. HTML elements
+  // 6. HTML elements
   // ------------------------------------------------------------
 
   const contestSelect = root.querySelector("#oe-contest");
@@ -169,9 +182,13 @@ document.addEventListener("DOMContentLoaded", function () {
   const resetButton = root.querySelector("#oe-reset");
   const results = root.querySelector("#oe-results");
   const resultCount = root.querySelector("#oe-result-count");
+  const resultSummary = root.querySelector("#oe-result-summary");
+  const progressBar = root.querySelector("#oe-results-progress-bar");
+  const activeFilters = root.querySelector("#oe-active-filters");
+  const activeFilterList = root.querySelector("#oe-active-filter-list");
 
   // ------------------------------------------------------------
-  // 6. Helper functions
+  // 7. Helper functions
   // ------------------------------------------------------------
 
   function unique(values) {
@@ -182,6 +199,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function addOptions(select, values, labels = {}) {
     const firstOption = select.options[0];
+
     select.innerHTML = "";
     select.appendChild(firstOption);
 
@@ -237,26 +255,21 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     return paper ? ` · ${paper}` : "";
-  }  
+  }
 
   // ------------------------------------------------------------
-  // 7. Populate filters
+  // 8. Populate filters
   // ------------------------------------------------------------
 
   function populateContests() {
-    const contestOrder = ["ioqm", "rmo", "inmo"];
+    const contestOrder = ["prmo", "ioqm", "rmo", "inmo"];
 
     const contests = contestOrder.filter(contest =>
       problems.some(p => p.contest === contest)
     );
 
     addOptions(contestSelect, contests, CONTESTS);
-  }  
-  // function populateContests() {
-  //   const contests = unique(problems.map(p => p.contest));
-
-  //   addOptions(contestSelect, contests, CONTESTS);
-  // }
+  }
 
   function populateYears() {
     const contest = contestSelect.value;
@@ -265,7 +278,10 @@ document.addEventListener("DOMContentLoaded", function () {
       !contest || p.contest === contest
     );
 
-    addOptions(yearSelect, unique(filtered.map(p => p.year)).sort((a, b) => Number(b) - Number(a)));
+    addOptions(
+      yearSelect,
+      unique(filtered.map(p => p.year)).sort((a, b) => Number(b) - Number(a))
+    );
   }
 
   function populateSubjects() {
@@ -295,10 +311,96 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // ------------------------------------------------------------
-  // 8. Render problem cards
+  // 9. Apply page-specific default filters
+  // ------------------------------------------------------------
+
+  function applyDefaultFilters() {
+
+    // Competition
+    contestSelect.value = DEFAULT_CONTEST;
+
+    // Year
+    yearSelect.value = "";
+
+    // Update available years and subjects.
+    populateYears();
+    populateSubjects();
+
+    // Subject
+    subjectSelect.value = DEFAULT_SUBJECT;
+
+    // Update available topics.
+    populateTopics();
+
+    // Other filters
+    topicSelect.value = "";
+    searchInput.value = "";
+    solutionsCheckbox.checked = false;
+
+    // Display results.
+    renderProblems();
+  }
+
+
+  // ------------------------------------------------------------
+  // Render active filter chips
+  // ------------------------------------------------------------
+
+  function renderActiveFilters() {
+
+    const filters = [
+      {
+        key: "contest",
+        label: CONTESTS[contestSelect.value]
+      },
+      {
+        key: "year",
+        label: yearSelect.value
+      },
+      {
+        key: "subject",
+        label: subjectSelect.value
+      },
+      {
+        key: "topic",
+        label: topicSelect.value
+      },
+      {
+        key: "search",
+        label: searchInput.value.trim()
+      },
+      {
+        key: "solutions",
+        label: solutionsCheckbox.checked
+          ? "Only papers with solutions"
+          : ""
+      }
+    ].filter(filter => filter.label);
+
+    activeFilterList.innerHTML = filters.map(filter => `
+      <button
+        type="button"
+        class="oe-active-filter"
+        data-filter="${filter.key}"
+        aria-label="Remove ${escapeHTML(filter.label)} filter">
+
+        ${escapeHTML(filter.label)}
+        <span aria-hidden="true">&times;</span>
+
+      </button>
+    `).join("");
+
+    activeFilters.hidden = filters.length === 0;
+  }
+
+  // ------------------------------------------------------------
+  // 10. Render problem cards
   // ------------------------------------------------------------
 
   function renderProblems() {
+
+    // Update active filter chips
+    renderActiveFilters();
 
     const contest = contestSelect.value;
     const year = yearSelect.value;
@@ -331,8 +433,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }).sort((a, b) => Number(b.year) - Number(a.year));
 
+    const matching = filtered.length;
+    const total = problems.length;
+    const shown = matching;
+
     resultCount.textContent =
-      `${filtered.length} problem${filtered.length === 1 ? "" : "s"} found`;
+      `${matching} result${matching === 1 ? "" : "s"}`;
+
+    resultSummary.textContent =
+      `Showing ${shown} of ${total} problems`;
+
+    progressBar.style.width =
+      total > 0 ? `${(matching / total) * 100}%` : "0%";
 
     if (filtered.length === 0) {
       results.innerHTML =
@@ -344,6 +456,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const contestName = CONTESTS[p.contest] || p.contest.toUpperCase();
 
+      const subjectClass = {
+        "Algebra": "subject-algebra",
+        "Combinatorics": "subject-combinatorics",
+        "Geometry": "subject-geometry",
+        "Number Theory": "subject-number-theory"
+      }[p.subject] || "";      
+
       const paperLinks = [
         makeLink(p.qq, "Question paper"),
         makeLink(p.sol, "Solutions"),
@@ -352,7 +471,7 @@ document.addEventListener("DOMContentLoaded", function () {
       ].filter(Boolean);
 
       return `
-        <article class="oe-problem-card">
+        <article class="oe-problem-card ${subjectClass}">
 
           <div class="oe-problem-heading">
 
@@ -399,7 +518,63 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // ------------------------------------------------------------
-  // 9. Filter events
+  // Remove individual active filters
+  // ------------------------------------------------------------
+
+  activeFilterList.addEventListener("click", function (event) {
+
+    const button = event.target.closest("[data-filter]");
+    if (!button) return;
+
+    const filter = button.dataset.filter;
+
+    switch (filter) {
+
+      case "contest":
+        contestSelect.value = "";
+        break;
+
+      case "year":
+        yearSelect.value = "";
+        break;
+
+      case "subject":
+        subjectSelect.value = "";
+        break;
+
+      case "topic":
+        topicSelect.value = "";
+        break;
+
+      case "search":
+        searchInput.value = "";
+        break;
+
+      case "solutions":
+        solutionsCheckbox.checked = false;
+        break;
+    }
+
+    // Preserve other selections whenever they remain valid.
+    const selectedYear = yearSelect.value;
+    const selectedSubject = subjectSelect.value;
+    const selectedTopic = topicSelect.value;
+
+    populateYears();
+    yearSelect.value = selectedYear;
+
+    populateSubjects();
+    subjectSelect.value = selectedSubject;
+
+    populateTopics();
+    topicSelect.value = selectedTopic;
+
+    renderProblems();
+
+  });
+
+  // ------------------------------------------------------------
+  // 11. Filter events
   // ------------------------------------------------------------
 
   contestSelect.addEventListener("change", function () {
@@ -424,28 +599,36 @@ document.addEventListener("DOMContentLoaded", function () {
   searchInput.addEventListener("input", renderProblems);
   solutionsCheckbox.addEventListener("change", renderProblems);
 
+  // ------------------------------------------------------------
+  // 12. Reset filters
+  // ------------------------------------------------------------
+
   resetButton.addEventListener("click", function () {
+
+    // Clear all filters, including page-specific defaults.
     contestSelect.value = "";
     yearSelect.value = "";
     subjectSelect.value = "";
     topicSelect.value = "";
+
     searchInput.value = "";
     solutionsCheckbox.checked = false;
 
+    // Restore all available filter options.
     populateYears();
     populateSubjects();
     populateTopics();
+
+    // Display all problems.
     renderProblems();
+
   });
 
   // ------------------------------------------------------------
-  // 10. Initial setup
+  // 13. Initial setup
   // ------------------------------------------------------------
 
   populateContests();
-  populateYears();
-  populateSubjects();
-  populateTopics();
-  renderProblems();
+  applyDefaultFilters();
 
 });

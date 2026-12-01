@@ -8,6 +8,7 @@
   color: var(--global-text-color);
 }
 
+
 /* ============================================================
    1. Header
    ============================================================ */
@@ -24,6 +25,35 @@
     margin-bottom: 0;
   }
 }
+
+/* Explorer section heading */
+
+.oe-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+
+  color: var(--global-theme-color);
+
+  font-size: 1.55rem;
+  font-weight: 650;
+
+  padding-bottom: 0.65rem;
+  margin-bottom: 1.2rem;
+
+  border-bottom: 1px solid var(--global-divider-color);
+
+  i {
+    font-size: 1.15rem;
+  }
+}
+
+/* Preserve heading spacing despite .oe-header h2 */
+
+.oe-header .oe-section-heading {
+  margin-bottom: 1.2rem;
+}
+
 
 /* ============================================================
    2. Filters
@@ -79,6 +109,65 @@
   }
 }
 
+/* Active filters */
+
+.oe-active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  margin-bottom: 8px;
+}
+
+.oe-active-filters[hidden] {
+  display: none;
+}
+
+.oe-active-filters-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--global-text-color);
+  white-space: nowrap;
+}
+
+.oe-active-filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.oe-active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border: 1px solid rgba(52, 120, 200, 0.30);
+  border-radius: 20px;
+  background: rgba(52, 120, 200, 0.15);
+  color: #3478C8;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.oe-active-filter span {
+  font-size: 1rem;
+  line-height: 1;
+  color: #3478C8;
+}
+
+.oe-active-filter:hover {
+  background: rgba(52, 120, 200, 0.23);
+  border-color: rgba(52, 120, 200, 0.55);
+}
+
+.oe-active-filter:focus-visible {
+  outline: 2px solid var(--global-theme-color);
+  outline-offset: 2px;
+}
+
 /* Filter bottom row */
 
 .oe-filter-bottom {
@@ -113,8 +202,9 @@
   }
 }
 
+
 /* ============================================================
-   3. Result count
+   3. Results header and progress
    ============================================================ */
 
 .oe-results-header {
@@ -122,6 +212,26 @@
   font-size: 0.9rem;
   color: var(--global-text-color-light);
 }
+
+/* Results progress bar */
+
+.oe-results-progress {
+  width: 100%;
+  height: 5px;
+  margin: 0 0 20px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--global-divider-color);
+}
+
+#oe-results-progress-bar {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #3478C8;
+  transition: width 0.3s ease;
+}
+
 
 /* ============================================================
    4. Problem results grid
@@ -141,6 +251,7 @@
   border-radius: 10px;
   scrollbar-width: thin;
 }
+
 
 /* ============================================================
    5. Problem cards
@@ -165,6 +276,24 @@
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
     transform: translateY(-2px);
   }
+}
+
+/* Subject-coloured problem cards */
+
+.oe-problem-card.subject-algebra {
+  border-left: 4px solid #3478C8;
+}
+
+.oe-problem-card.subject-combinatorics {
+  border-left: 4px solid #159B83;
+}
+
+.oe-problem-card.subject-geometry {
+  border-left: 4px solid #E07845;
+}
+
+.oe-problem-card.subject-number-theory {
+  border-left: 4px solid #8964C8;
 }
 
 /* Problem heading */
@@ -202,6 +331,7 @@
   letter-spacing: 0.04em;
 }
 
+
 /* ============================================================
    6. Subject and topic labels
    ============================================================ */
@@ -231,6 +361,7 @@
   background: #e5f5e9;
   color: #21834a;
 }
+
 
 /* ============================================================
    7. Card footer and links
@@ -268,6 +399,7 @@
   color: var(--global-text-color-light);
   font-size: 0.9rem;
 }
+
 
 /* ============================================================
    8. Responsive layout
@@ -371,5 +503,11 @@
   .oe-filter-bottom {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  /* Explorer heading */
+
+  .oe-section-heading {
+    font-size: 1.25rem;
   }
 }
